@@ -6,7 +6,7 @@ Updated: 24 November 2026. Read this first when resuming. This is a compact deve
 
 Build an independent, understandable full-stack e-commerce portfolio project for a Computer Science student preparing for software engineering internships. Teach concepts before unfamiliar code; implement one milestone at a time and stop for review. Never describe planned features as complete.
 
-- New repository: `D:/Coding_Projects/Cartiva`.
+- New repository: `D:/Ronald/Projects/Cartiva`.
 - Reference only: `D:/Coding_Projects/simple-ecommerce-cart-system`; its Swing and later Spring/React code remain untouched. No automatic migration/copy/refactoring.
 - Obsidian: `D:/Ronald/Documents/obsidian_vault/Projects/Cartiva`.
 - User requested all pre-M4 documentation be copied to Obsidian, and development notes kept updated there going forward.

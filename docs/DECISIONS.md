@@ -7,7 +7,7 @@ Before M4, the user requested a complete documentation transfer into the added O
 ## Confirmed constraints from the request
 
 - Keep the reference Java application and its later modernization untouched.
-- Cartiva is independent in `D:/Coding_Projects/Cartiva`; no automatic migration/copy/refactor.
+- Cartiva is independent in `D:/Ronald/Projects/Cartiva`; no automatic migration/copy/refactor.
 - Produce evidence-based analysis and planning documentation first.
 - Explain concepts before unfamiliar code, one milestone at a time; meaningful verification; accurate implementation claims.
 - Stop after presenting the proposal; wait for approval of architecture, stack and roadmap before Milestone 1.
