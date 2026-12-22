@@ -120,3 +120,9 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 
 - Added a step indicator, an order summary with thumbnails and an empty-cart message. Requests to the API are unchanged apart from reading the cart.
 - Chromium checked prefill, invalid postcode, review, edit, a 409 conflict, placement and the empty cart with stubbed API data. The same lint, type, build and test gates passed.
+
+## 22 December 2026 — Catalog product images
+
+- Added seven generated product images as 960 x 720 WebP files: desk lamp, desk mat, pen tray, glass vase, cushion cover, water bottle and packing cubes. They illustrate fictional products.
+- Evened out the backgrounds to match the existing samples. Added margin around the desk mat and pen tray so the square mobile crop keeps them whole.
+- The images must be deployed before Admin products reference them. No product records changed. Obsidian sync is pending.
