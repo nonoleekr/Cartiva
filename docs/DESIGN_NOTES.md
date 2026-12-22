@@ -40,3 +40,13 @@ Intermediate catalog browser checks: actual 24-product response, URL-backed text
 [Generated cart concept](design/m4-cart-concept.png). Prompt: polished desktop Cartiva cart matching the catalog's true-white/deep-green typography, Shop/Cart/Account header, Your cart title and review copy; two-column main rows and bordered subtotal; standalone notebook/mug photos, product links, quantities, Update/Remove and Continue shopping; disclose no inventory reservation; no checkout/payment control or invented extra features. Semantic React implements all controls; the concept is a reference image only.
 
 Final screenshot filenames (archived by the allowlisted Obsidian sync): `m4-catalog-desktop.png`, `m4-catalog-mobile.png`, `m4-product-desktop.png`, `m4-product-mobile.png`, `m4-cart-desktop.png`, `m4-cart-mobile.png`. Desktop 1440×1000; mobile 375×812. Browser cases and limitations are in the M4 guide. Original category assets are generated imagery, not actual merchandise.
+
+## December 2026 storefront refresh
+
+This section supersedes the M4 font, card and filter details above. The green palette and 1200px content width are unchanged.
+
+- **Shared styles:** `styles.css` defines `page-title`, `btn`, `btn-primary`, `btn-outline`, `field` and `notice` in the Tailwind components layer. They are classes because links and buttons share the same look. Utilities can still override them.
+- **Emphasis:** solid green is for the main action on a page. Product cards use the outline button so that the products lead.
+- **Font:** Figtree, self-hosted from `src/assets/fonts` under the SIL Open Font License.
+- **Cart count:** `features/cart/count.ts` is a small external store. The cart API functions publish every total they receive, so no page has to update the header itself.
+- **Catalog:** category chips replace the select. The controls stay mounted while results load. Cards show stock only at five or fewer, matching the admin low-stock label.

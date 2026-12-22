@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { requestJson } from '../../lib/http';
 import { productSchema } from '../catalog/api';
+import { setCartCount } from './count';
 
 const safeMoney = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const cartSchema = z.object({ data: z.object({
@@ -12,12 +13,18 @@ const cartSchema = z.object({ data: z.object({
 }) });
 export type Cart = z.infer<typeof cartSchema>['data'];
 export type CartItem = Cart['items'][number];
-export const fetchCart = (signal?: AbortSignal) => requestJson('/api/v1/cart', cartSchema, signal ? { signal } : {});
+
+function publish(result: z.infer<typeof cartSchema>) {
+  setCartCount(result.data.totalQuantity);
+  return result;
+}
+
+export const fetchCart = async (signal?: AbortSignal) => publish(await requestJson('/api/v1/cart', cartSchema, signal ? { signal } : {}));
 
 export async function mutateCart(action: 'add' | 'replace' | 'remove', productId: string, quantity = 1) {
   const csrf = await requestJson('/api/v1/csrf', z.object({ data: z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }) }));
   const path = action === 'add' ? '/api/v1/cart/items' : `/api/v1/cart/items/${encodeURIComponent(productId)}`;
-  return requestJson(path, cartSchema, { method: action === 'add' ? 'POST' : action === 'replace' ? 'PATCH' : 'DELETE',
+  return publish(await requestJson(path, cartSchema, { method: action === 'add' ? 'POST' : action === 'replace' ? 'PATCH' : 'DELETE',
     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf.data.token },
-    body: JSON.stringify(action === 'add' ? { productId, quantity } : action === 'replace' ? { quantity } : {}) });
+    body: JSON.stringify(action === 'add' ? { productId, quantity } : action === 'replace' ? { quantity } : {}) }));
 }

@@ -109,3 +109,9 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 - Hid pagination when a list has only one page. This applies to the catalog, order history and admin lists.
 - Added 960 x 720 WebP sample images (6-55 KB) for seeds and new products. The PNG files keep their paths because existing product rows reference them, and shrank from 1.3-2.0 MB to about 0.4 MB.
 - Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22, not the pinned Node 24. Chromium checked the catalog, sign-up and admin sign-in with stubbed API data. PostgreSQL integration tests were not run. Not deployed. Obsidian sync is pending.
+
+## 22 December 2026 — Storefront refresh
+
+- Added shared button, field and title styles, the Figtree font, a logo mark and favicon, a header cart count and a mobile menu.
+- Rebuilt the catalog controls and product cards. Sign-in and sign-up now use a centered card.
+- Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22. Chromium checked 1280 and 375 px with stubbed API data. PostgreSQL integration tests were not run. Obsidian sync is pending.

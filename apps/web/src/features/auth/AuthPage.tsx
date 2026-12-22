@@ -27,17 +27,17 @@ export function AuthPage({ mode, admin = false }: { admin?: boolean; mode: 'sign
     finally { setBusy(false); }
   }
 
-  return <section className={admin ? "admin-auth admin-panel" : "max-w-md py-12 sm:py-20"}>
-    <h1 className="text-3xl font-semibold tracking-tight">{admin ? signup ? 'Register for portal access' : 'Sign in to Admin Portal' : signup ? 'Create your account' : 'Welcome back'}</h1>
+  return <section className={admin ? "admin-auth admin-panel" : "mx-auto my-10 max-w-md rounded-xl border border-stone-300 p-6 sm:my-16 sm:p-8"}>
+    <h1 className={admin ? "text-3xl font-semibold tracking-tight" : "page-title sm:text-[32px]"}>{admin ? signup ? 'Register for portal access' : 'Sign in to Admin Portal' : signup ? 'Create your account' : 'Welcome back'}</h1>
     <p className="mt-4 leading-7 text-stone-600">{admin ? signup ? 'New accounts require an administrator role granted by the store operator before they can access the portal.' : 'Use your authorized Cartiva account to manage the store.' : signup ? 'Create a customer account to save your Cartiva cart.' : 'Sign in to your Cartiva account.'}</p>
     {status === 'error' && <p role="alert" className="mt-4 text-red-800">Session check unavailable. You can still try signing in.</p>}
     <form onSubmit={submit} className="mt-8 grid gap-5">
-      {signup && <label className="grid gap-2 font-medium">Name<input name="name" autoComplete="name" required maxLength={100} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>}
-      <label className="grid gap-2 font-medium">Email<input name="email" type="email" autoComplete="email" required maxLength={254} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>
-      <label className="grid gap-2 font-medium">Password<input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 12 : 1} maxLength={128} aria-describedby={signup ? 'password-help' : undefined} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>
+      {signup && <label className="grid gap-2 font-medium">Name<input name="name" autoComplete="name" required maxLength={100} className="field" /></label>}
+      <label className="grid gap-2 font-medium">Email<input name="email" type="email" autoComplete="email" required maxLength={254} className="field" /></label>
+      <label className="grid gap-2 font-medium">Password<input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 12 : 1} maxLength={128} aria-describedby={signup ? 'password-help' : undefined} className="field" /></label>
       {signup && <p id="password-help" className="text-sm text-stone-600">Use 12–128 characters. This demo does not offer password recovery yet.</p>}
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}
-      <button disabled={busy || status === 'loading'} className="rounded-lg bg-emerald-900 px-5 py-3 font-medium text-white disabled:opacity-60">{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
+      <button disabled={busy || status === 'loading'} className="btn btn-primary">{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
     </form>
     <p className="mt-6 text-sm"><Link className="font-medium text-emerald-900 underline underline-offset-4" to={admin ? (signup ? '/admin/sign-in' : '/admin/sign-up') : `${signup ? '/sign-in' : '/sign-up'}?returnTo=${encodeURIComponent(returnTo)}`}>{signup ? 'Already registered? Sign in' : 'New here? Create an account'}</Link></p>
   </section>;

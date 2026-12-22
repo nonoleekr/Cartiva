@@ -1,22 +1,38 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Figtree Variable";
+  src: url("./assets/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Segoe UI", Arial, sans-serif;
+  --font-sans: "Figtree Variable", "Segoe UI", Arial, sans-serif;
 }
 
 @layer base {
-  a { text-decoration: none; }
+  a { text-decoration: none; transition: color 140ms ease, background-color 140ms ease; }
+  a.underline { font-weight: 600; color: #065f46; }
+  a:hover { color: #047857; }
   body { @apply m-0 bg-white font-sans text-stone-900 antialiased; }
   button, a, input, select, textarea { @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700; }
-  nav a[aria-current="page"] { @apply text-emerald-900; }
+}
+
+/* Shared storefront styles. They are classes, not React components, because links and buttons both use them. */
+@layer components {
+  .page-title { @apply text-[32px] leading-tight font-bold tracking-tight text-emerald-950 sm:text-[40px]; }
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-transparent px-4 py-2 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-emerald-900 text-white not-disabled:hover:bg-emerald-800 not-disabled:hover:text-white; }
+  .btn-outline { @apply border-emerald-900 bg-white text-emerald-900 not-disabled:hover:bg-emerald-50; }
+  .field { @apply min-h-11 rounded-lg border border-stone-500 bg-white px-3 py-2 text-base font-normal text-stone-900; }
+  .notice { @apply rounded-lg bg-emerald-50 px-4 py-3 text-[15px] text-emerald-950; }
 }
 
 
-a { transition: color 140ms ease, background-color 140ms ease; }
 main a:not([class]) { color: #065f46; font-weight: 600; }
-a.underline:not([class*="bg-"]) { font-weight: 600; color: #065f46; }
-a:hover:not([class*="bg-"]) { color: #047857; }
-nav a[aria-current="page"] { box-shadow: inset 0 -2px currentColor; }
+.site-nav a[aria-current="page"] .nav-label { text-decoration: underline 2px; text-underline-offset: 8px; }
+.admin-tabs a[aria-current="page"] { box-shadow: inset 0 -2px currentColor; }
 
 .admin-shell { min-height: 100vh; background: #f1f5f9; color: #17233a; }
 .admin-frame { min-height: 100vh; max-width: 1536px; margin: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
@@ -68,7 +84,7 @@ nav a[aria-current="page"] { box-shadow: inset 0 -2px currentColor; }
 .admin-thumb-box { width: 3rem; aspect-ratio: 1; }
 .page-controls { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; font-size: .875rem; }
 
-.page-button { min-height: 2.5rem; padding: .45rem .85rem; border: 1px solid #cbd5e1; border-radius: .5rem; font-weight: 600; background: white; }
+.page-button { min-height: 2.75rem; padding: .45rem .85rem; border: 1px solid #cbd5e1; border-radius: .5rem; font-weight: 600; background: white; }
 .page-button:not(:disabled):hover { background: #f1f5f9; }
 .page-button-primary { border-color: transparent; background: #065f46; color: white; }
 .page-button-primary:not(:disabled):hover { background: #064e3b; }

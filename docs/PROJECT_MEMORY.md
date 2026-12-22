@@ -107,3 +107,7 @@ Product visibility, customer order history and optional saved shipping are docum
 ## 2026 closure
 
 The user accepted the portfolio demo and closed the phase. Resume in 2027 with the [closure handoff](PROJECT_CLOSURE.md) and [commercial roadmap](DEVELOPMENT_ROADMAP.md#2027--commercial-store-resumption).
+
+## December 2026 storefront refresh
+
+A visual refresh of the storefront followed the closure. The user approved the mockup on 22 December 2026. See [design notes](DESIGN_NOTES.md#december-2026-storefront-refresh). API and database behavior are unchanged. It is not deployed.
