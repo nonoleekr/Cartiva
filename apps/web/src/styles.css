@@ -5,13 +5,14 @@
 }
 
 @layer base {
+  a { text-decoration: none; }
   body { @apply m-0 bg-white font-sans text-stone-900 antialiased; }
   button, a, input, select, textarea { @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700; }
   nav a[aria-current="page"] { @apply text-emerald-900; }
 }
 
 
-a { text-decoration: none; transition: color 140ms ease, background-color 140ms ease; }
+a { transition: color 140ms ease, background-color 140ms ease; }
 main a:not([class]) { color: #065f46; font-weight: 600; }
 a.underline:not([class*="bg-"]) { font-weight: 600; color: #065f46; }
 a:hover:not([class*="bg-"]) { color: #047857; }

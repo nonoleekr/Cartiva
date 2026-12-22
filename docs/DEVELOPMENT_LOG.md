@@ -101,3 +101,11 @@ Saved product publication and My Orders as b5f5e22, and filterable owner-scoped 
 ## 24 November 2026 — Portfolio phase closure
 
 Recorded the accepted live baseline, project limitations and commercial resumption roadmap. Updated README, the release handoff and the Obsidian hub. The closure checkpoint changes documentation only.
+
+## 22 December 2026 — Storefront visual defect fixes
+
+- Corrected mis-encoded punctuation in the storefront footer and sign-up form.
+- Moved the global link reset into the Tailwind base layer. Unlayered CSS beats every layered utility, so the reset had been cancelling each `underline` class.
+- Hid pagination when a list has only one page. This applies to the catalog, order history and admin lists.
+- Added 960 x 720 WebP sample images (6-55 KB) for seeds and new products. The PNG files keep their paths because existing product rows reference them, and shrank from 1.3-2.0 MB to about 0.4 MB.
+- Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22, not the pinned Node 24. Chromium checked the catalog, sign-up and admin sign-in with stubbed API data. PostgreSQL integration tests were not run. Not deployed. Obsidian sync is pending.

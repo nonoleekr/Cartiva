@@ -54,6 +54,6 @@ export function App() {
         <Route path="*" element={<section className="py-16"><h1 className="text-4xl font-semibold">Page not found</h1><Link to="/" className="mt-6 inline-block underline">Return home</Link></section>} />
       </Routes>
     </main>
-    {!admin && <footer className="mt-8 flex flex-wrap justify-between gap-4 border-t border-stone-200 py-6 text-sm text-stone-500"><p><strong className="text-emerald-950">Cartiva</strong> Â· Learning project Â· Illustrative sample images</p><Link to="/about" className="underline">About this demo</Link></footer>}
+    {!admin && <footer className="mt-8 flex flex-wrap justify-between gap-4 border-t border-stone-200 py-6 text-sm text-stone-500"><p><strong className="text-emerald-950">Cartiva</strong> · Learning project · Illustrative sample images</p><Link to="/about" className="underline">About this demo</Link></footer>}
   </div></div>;
 }

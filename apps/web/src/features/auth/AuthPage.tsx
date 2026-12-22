@@ -35,9 +35,9 @@ export function AuthPage({ mode, admin = false }: { admin?: boolean; mode: 'sign
       {signup && <label className="grid gap-2 font-medium">Name<input name="name" autoComplete="name" required maxLength={100} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>}
       <label className="grid gap-2 font-medium">Email<input name="email" type="email" autoComplete="email" required maxLength={254} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>
       <label className="grid gap-2 font-medium">Password<input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 12 : 1} maxLength={128} aria-describedby={signup ? 'password-help' : undefined} className="rounded-lg border border-stone-300 px-3 py-3 font-normal" /></label>
-      {signup && <p id="password-help" className="text-sm text-stone-600">Use 12â€“128 characters. This demo does not offer password recovery yet.</p>}
+      {signup && <p id="password-help" className="text-sm text-stone-600">Use 12–128 characters. This demo does not offer password recovery yet.</p>}
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}
-      <button disabled={busy || status === 'loading'} className="rounded-lg bg-emerald-900 px-5 py-3 font-medium text-white disabled:opacity-60">{busy ? 'Please waitâ€¦' : signup ? 'Create account' : 'Sign in'}</button>
+      <button disabled={busy || status === 'loading'} className="rounded-lg bg-emerald-900 px-5 py-3 font-medium text-white disabled:opacity-60">{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
     </form>
     <p className="mt-6 text-sm"><Link className="font-medium text-emerald-900 underline underline-offset-4" to={admin ? (signup ? '/admin/sign-in' : '/admin/sign-up') : `${signup ? '/sign-in' : '/sign-up'}?returnTo=${encodeURIComponent(returnTo)}`}>{signup ? 'Already registered? Sign in' : 'New here? Create an account'}</Link></p>
   </section>;
