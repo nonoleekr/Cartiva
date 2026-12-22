@@ -1,13 +1,14 @@
 import { CustomerOrderDetail, CustomerOrderHistory } from './CustomerOrders';
 import { shippingSchema } from './shipping';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 import { useSession } from '../auth/useSession';
 import { HttpError, requestJson } from '../../lib/http';
 import { money } from '../../lib/money';
 import { useRemote } from '../../lib/useRemote';
+import { fetchCart } from '../cart/api';
 import { ErrorState, LoadingState } from '../../components/RequestState';
 
 const line = z.object({ productId: z.uuid(), name: z.string(), quantity: z.number().int(), unitPriceMinor: z.number().int() });
@@ -24,14 +25,47 @@ async function post<T extends z.ZodType>(path: string, schema: T, body: object, 
   } });
 }
 
-function Items({ items }: { items: z.infer<typeof line>[] }) {
-  return <ul className="divide-y divide-stone-200">{items.map(item =>
-    <li key={item.productId} className="flex justify-between gap-4 py-3">
-      <span>{item.name} × {item.quantity}</span><span>{money(item.unitPriceMinor * item.quantity)}</span>
-    </li>)}</ul>;
+type SummaryLine = { id: string; name: string; quantity: number; totalMinor: number; image: string | undefined };
+
+function OrderSummary({ lines, totalMinor, children }: { lines: SummaryLine[] | null; totalMinor: number; children: ReactNode }) {
+  return <aside aria-label="Order summary" className="rounded-xl border border-stone-300 p-5 sm:p-6">
+    <h2 className="text-[22px] font-bold">Order summary</h2>
+    {lines ? <>
+      <ul className="mt-4 grid gap-3.5">{lines.map(item => <li key={item.id} className="flex items-center gap-4">
+        {item.image && <img src={item.image} alt="" width={80} height={64} className="h-16 w-20 shrink-0 rounded-lg bg-stone-200 object-cover" />}
+        <div className="min-w-0 flex-1"><p className="font-semibold break-words">{item.name}</p><p className="text-sm text-stone-600">Quantity {item.quantity}</p></div>
+        <span className="whitespace-nowrap">{money(item.totalMinor)}</span>
+      </li>)}</ul>
+      <dl className="mt-5 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2.5 border-t border-stone-200 pt-4">
+        <dt className="text-stone-600">Subtotal</dt><dd className="text-right">{money(totalMinor)}</dd>
+        <dt className="text-stone-600">Shipping</dt><dd className="text-right">{money(0)}</dd>
+        <dt className="pt-1 text-[22px] font-bold">Total</dt><dd className="pt-1 text-right text-[22px] font-bold">{money(totalMinor)}</dd>
+      </dl>
+    </> : <p role="status" className="mt-3 text-stone-600">Your items will appear when you review the order.</p>}
+    <div className="mt-5 grid gap-3">{children}</div>
+  </aside>;
 }
 
-const button = 'rounded bg-emerald-900 px-4 py-2 font-semibold text-white disabled:opacity-50';
+function Steps({ reviewing }: { reviewing: boolean }) {
+  return <ol className="flex items-center gap-3 text-[15px]">{['Shipping', 'Review'].map((label, index) => {
+    const current = reviewing === (index === 1);
+    return <li key={label} aria-current={current ? 'step' : undefined} className={`flex items-center gap-2 ${current ? 'font-bold text-emerald-900' : 'text-stone-600'}`}>
+      {index > 0 && <span aria-hidden="true" className="mr-1 h-px w-10 bg-stone-400" />}
+      <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full border text-sm ${current ? 'border-emerald-900 bg-emerald-900 text-white' : 'border-stone-500'}`}>{index + 1}</span>{label}
+    </li>;
+  })}</ol>;
+}
+
+// Stable identity, so React runs it once when the step mounts instead of on every render.
+const focusOnMount = (element: HTMLElement | null) => { element?.focus(); };
+const createCartLoader = () => (signal: AbortSignal) => fetchCart(signal);
+const button = 'btn btn-primary';
+const fields = [
+  { name: 'recipientName', label: 'Recipient', autoComplete: 'name', wide: true },
+  { name: 'addressLine1', label: 'Address', autoComplete: 'street-address', wide: true },
+  { name: 'postalCode', label: 'Postcode', autoComplete: 'postal-code', wide: false },
+  { name: 'city', label: 'City', autoComplete: 'address-level2', wide: false }
+] as const;
 
 const loadSavedShipping = (signal: AbortSignal) =>
   requestJson('/api/v1/checkout/saved-shipping', wrap(shippingSchema.nullable()), { signal });
@@ -54,6 +88,8 @@ function ShippingLoader({ retry }: { retry: () => void }) {
 
 function CheckoutForm({ saved }: { saved: Shipping | null }) {
   const navigate = useNavigate();
+  const [loadCart, setLoadCart] = useState(createCartLoader);
+  const cart = useRemote(loadCart);
   const [quote, setQuote] = useState<Quote>();
   const [intent, setIntent] = useState<Intent>();
   const [busy, setBusy] = useState(false);
@@ -84,44 +120,69 @@ function CheckoutForm({ saved }: { saved: Shipping | null }) {
     try {
       const { key, ...body } = intent;
       const { data } = await post('/api/v1/orders', z.object({ id: z.uuid() }), body, key);
+      void fetchCart().catch(() => undefined); // Refreshes the header count.
       navigate('/orders/' + data.id, { replace: true });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to place the order.');
       if (reason instanceof HttpError && reason.status === 409) {
         setQuote(undefined);
         setIntent(undefined);
+        setLoadCart(createCartLoader);
       }
     } finally { setBusy(false); }
   }
 
-  return <section className="max-w-2xl space-y-5 py-10">
-    <h1 className="text-3xl font-semibold">Simulated checkout</h1>
-    <p>Use fictional shipping details. No payment is collected.</p>
-    {error && <p role="alert" className="text-red-800">{error}</p>}
-    <form onSubmit={review} className="grid gap-3" hidden={Boolean(quote)}>
-      <fieldset disabled={busy} className="grid gap-3">
-        {Object.entries({ recipientName: 'Recipient', addressLine1: 'Address', city: 'City', postalCode: 'Postcode' } as const).map(([name, label]) =>
-          <label key={name} className="grid gap-1">{label}<input name={name} defaultValue={saved?.[name as Exclude<keyof Shipping, 'country'>] ?? ''} required maxLength={name === 'postalCode' ? 5 : 120}
-            pattern={name === 'postalCode' ? '[0-9]{5}' : undefined} className="rounded border border-stone-400 p-2" /></label>)}
-        <p>Country: Malaysia</p>
-        {saved && <p className="text-sm text-stone-600">Your saved shipping details are prefilled. You can edit them for this order.</p>}
-        <label className="flex items-center gap-2"><input type="checkbox" name="saveShipping" /> Save this address for future orders</label>
-        <button className={button}>Review order</button>
-      </fieldset>
-    </form>
-    {quote && intent && <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Review your order</h2>
-      <Items items={quote.items} />
-      <p>{intent.shipping.recipientName}, {intent.shipping.addressLine1}, {intent.shipping.postalCode} {intent.shipping.city}, Malaysia</p>
-      {intent.saveShipping && <p>This address will be saved when the order is placed.</p>}
-      <p className="font-semibold">Total {money(quote.totalMinor)}</p>
-      <p>Review expires at {new Date(quote.expiresAt).toLocaleTimeString()}.</p>
-      <div className="flex flex-wrap gap-4">
-        <button className={button} disabled={busy} onClick={() => void place()}>{busy ? 'Placing…' : 'Place simulated order'}</button>
-        <button className="underline" disabled={busy} onClick={() => { setQuote(undefined); setIntent(undefined); setError(''); }}>Edit shipping</button>
+  const cartItems = cart.status === 'ready' ? cart.data.data.items : null;
+  if (!quote && cartItems?.length === 0) return <section className="py-10">
+    <h1 className="page-title">Checkout</h1>
+    <h2 className="mt-8 text-xl font-semibold">Your cart is empty</h2>
+    <p className="mt-3 text-stone-600">Add something to your cart before checking out.</p>
+    <Link to="/" className="btn btn-primary mt-6">Browse products</Link>
+  </section>;
+
+  const images = new Map(cartItems?.map(item => [item.productId, item.imagePath]));
+  const lines: SummaryLine[] | null = quote
+    ? quote.items.map(item => ({ id: item.productId, name: item.name, quantity: item.quantity, totalMinor: item.unitPriceMinor * item.quantity, image: images.get(item.productId) }))
+    : cartItems?.map(item => ({ id: item.productId, name: item.productName, quantity: item.quantity, totalMinor: item.lineTotalMinor, image: item.imagePath })) ?? null;
+  const totalMinor = quote?.totalMinor ?? (cart.status === 'ready' ? cart.data.data.subtotalMinor : 0);
+  const reviewing = Boolean(quote && intent);
+
+  return <section className="py-8 sm:py-10">
+    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4"><h1 className="page-title">Checkout</h1><Steps reviewing={reviewing} /></div>
+    <p className="notice mt-5"><strong>This is a demo.</strong> Use a fictional address. No payment is collected.</p>
+    <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+      <div>
+        <form id="shipping-form" onSubmit={review} hidden={reviewing}>
+          <h2 className="text-[22px] font-bold">Shipping address</h2>
+          {saved && <p className="mt-2 text-[15px] text-stone-600">Your saved shipping details are prefilled. You can edit them for this order.</p>}
+          <fieldset disabled={busy} className="mt-5 grid gap-5 sm:grid-cols-[1fr_2fr]">
+            {fields.map(({ name, label, autoComplete, wide }) => <label key={name} className={`grid gap-1.5 text-[15px] font-semibold ${wide ? 'sm:col-span-2' : ''}`}>{label}
+              <input name={name} defaultValue={saved?.[name] ?? ''} required autoComplete={autoComplete} maxLength={name === 'postalCode' ? 5 : 120}
+                pattern={name === 'postalCode' ? '[0-9]{5}' : undefined} inputMode={name === 'postalCode' ? 'numeric' : undefined} className="field w-full" /></label>)}
+            <p className="text-[15px] text-stone-600 sm:col-span-2">Ships within Malaysia only.</p>
+            <label className="flex min-h-11 items-center gap-3 sm:col-span-2"><input type="checkbox" name="saveShipping" className="size-5 accent-emerald-900" /> Save this address for future orders</label>
+          </fieldset>
+        </form>
+        {reviewing && quote && intent && <div>
+          <h2 ref={focusOnMount} tabIndex={-1} className="text-[22px] font-bold outline-none">Review your order</h2>
+          <div className="mt-5 flex items-start justify-between gap-4 rounded-xl border border-stone-300 p-5">
+            <div><h3 className="font-semibold">Ship to</h3>
+              <address className="mt-1.5 leading-7 text-stone-700 not-italic">{intent.shipping.recipientName}<br />{intent.shipping.addressLine1}<br />{intent.shipping.postalCode} {intent.shipping.city}<br />Malaysia</address>
+              {intent.saveShipping && <p className="mt-2 text-sm text-stone-600">This address will be saved when the order is placed.</p>}</div>
+            <button type="button" className="min-h-11 cursor-pointer font-semibold text-emerald-900 underline underline-offset-4 disabled:opacity-50" disabled={busy}
+              onClick={() => { setQuote(undefined); setIntent(undefined); setError(''); }}>Edit<span className="sr-only"> shipping</span></button>
+          </div>
+          <p className="mt-5 text-[15px] text-stone-600">Review expires at {new Date(quote.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</p>
+        </div>}
+        <Link to="/cart" className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4">Back to cart</Link>
       </div>
-    </div>}
-    <Link to="/cart" className="underline">Back to cart</Link>
+      <OrderSummary lines={lines} totalMinor={totalMinor}>
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}
+        {reviewing ? <button key="place" type="button" className={button} disabled={busy} onClick={() => void place()}>{busy ? 'Placing…' : 'Place simulated order'}</button>
+          : <button key="review" form="shipping-form" className={button} disabled={busy}>{busy ? 'Checking…' : 'Review order'}</button>}
+        {!reviewing && <p className="text-center text-sm text-stone-600">You can check everything before placing the order.</p>}
+      </OrderSummary>
+    </div>
   </section>;
 }
 

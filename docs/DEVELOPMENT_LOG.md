@@ -115,3 +115,8 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 - Added shared button, field and title styles, the Figtree font, a logo mark and favicon, a header cart count and a mobile menu.
 - Rebuilt the catalog controls and product cards. Sign-in and sign-up now use a centered card.
 - Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22. Chromium checked 1280 and 375 px with stubbed API data. PostgreSQL integration tests were not run. Obsidian sync is pending.
+
+## 22 December 2026 — Two-column checkout
+
+- Added a step indicator, an order summary with thumbnails and an empty-cart message. Requests to the API are unchanged apart from reading the cart.
+- Chromium checked prefill, invalid postcode, review, edit, a 409 conflict, placement and the empty cart with stubbed API data. The same lint, type, build and test gates passed.

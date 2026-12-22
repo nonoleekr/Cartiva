@@ -50,3 +50,7 @@ This section supersedes the M4 font, card and filter details above. The green pa
 - **Font:** Figtree, self-hosted from `src/assets/fonts` under the SIL Open Font License.
 - **Cart count:** `features/cart/count.ts` is a small external store. The cart API functions publish every total they receive, so no page has to update the header itself.
 - **Catalog:** category chips replace the select. The controls stay mounted while results load. Cards show stock only at five or fewer, matching the admin low-stock label.
+
+### Checkout layout
+
+Shipping and Review are two steps beside one order summary. The summary shows cart data first and switches to the server quote at review, which remains the authority for the order total. A 409 conflict returns to Shipping, keeps the typed address and reloads the cart.
