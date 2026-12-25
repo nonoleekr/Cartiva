@@ -49,7 +49,7 @@ function CatalogResults({ query, retry, onTotal, changePage }: {
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const [attempt, setAttempt] = useState(0);
-  const retry = () => setAttempt((value) => value + 1);
+  const [categoryAttempt, setCategoryAttempt] = useState(0);
   const [total, setTotal] = useState<number>();
   const query = new URLSearchParams(params); query.set('pageSize', '8');
   const serialized = query.toString();
@@ -85,8 +85,8 @@ export function CatalogPage() {
             <option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option>
           </select></label>
       </div>
-      <CategoryChips key={attempt} retry={retry} selected={params.get('category') ?? ''} choose={(slug) => update('category', slug)} />
+      <CategoryChips key={categoryAttempt} retry={() => setCategoryAttempt((value) => value + 1)} selected={params.get('category') ?? ''} choose={(slug) => update('category', slug)} />
     </div>
-    <CatalogResults key={`${serialized}:${attempt}`} query={serialized} retry={retry} onTotal={setTotal} changePage={(page) => update('page', String(page))} />
+    <CatalogResults key={`${serialized}:${attempt}`} query={serialized} retry={() => setAttempt((value) => value + 1)} onTotal={setTotal} changePage={(page) => update('page', String(page))} />
   </section>;
 }
