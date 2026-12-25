@@ -223,7 +223,7 @@ function ProductEditor({ item, categories, refresh }: { item?: Product; categori
         <label className="grid gap-1">Image path or URL<input className={input} name="imagePath" value={image}
           maxLength={300} aria-invalid={invalidImage || undefined} aria-describedby="image-help"
           onChange={event => setImage(event.target.value)} /></label>
-        <p id="image-help" className="text-sm text-slate-600">Use a storefront asset such as /assets/sample-desk.png.</p>
+        <p id="image-help" className="text-sm text-slate-600">Use a storefront asset such as /assets/sample-desk.webp.</p>
         <ImagePreview key={image} value={image} />
         </div>
         {!archived && <div className="flex flex-wrap gap-3"><button disabled={invalidImage} className={button}>{item ? 'Save product' : 'Create draft'}</button>

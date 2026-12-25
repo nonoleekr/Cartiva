@@ -11,3 +11,4 @@ test-results/
 playwright-report/
 apps/api/src/generated/
 .local/
+.codegraph/

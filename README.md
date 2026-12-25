@@ -6,6 +6,8 @@ Cartiva is a full-stack e-commerce portfolio demo with a storefront and a separa
 
 The 2026 portfolio development phase is closed. The hosted demo uses simulated checkout and fictional product data. See the [closure handoff](docs/PROJECT_CLOSURE.md) for limitations and the [roadmap](docs/DEVELOPMENT_ROADMAP.md#2027--commercial-store-resumption) for the planned 2027 transition to selling your own products.
 
+New to online shops or web apps? Start with [How an online shop works, in plain language](docs/learn/how-an-online-shop-works.md).
+
 ## Features in this revision
 
 - **Storefront:** browse published products, search, filter by category, sort, and open product details.

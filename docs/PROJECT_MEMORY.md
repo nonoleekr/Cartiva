@@ -6,7 +6,7 @@ Updated: 24 November 2026. Read this first when resuming. This is a compact deve
 
 Build an independent, understandable full-stack e-commerce portfolio project for a Computer Science student preparing for software engineering internships. Teach concepts before unfamiliar code; implement one milestone at a time and stop for review. Never describe planned features as complete.
 
-- New repository: `D:/Coding_Projects/Cartiva`.
+- New repository: `D:/Ronald/Projects/Cartiva`.
 - Reference only: `D:/Coding_Projects/simple-ecommerce-cart-system`; its Swing and later Spring/React code remain untouched. No automatic migration/copy/refactoring.
 - Obsidian: `D:/Ronald/Documents/obsidian_vault/Projects/Cartiva`.
 - User requested all pre-M4 documentation be copied to Obsidian, and development notes kept updated there going forward.
@@ -107,3 +107,7 @@ Product visibility, customer order history and optional saved shipping are docum
 ## 2026 closure
 
 The user accepted the portfolio demo and closed the phase. Resume in 2027 with the [closure handoff](PROJECT_CLOSURE.md) and [commercial roadmap](DEVELOPMENT_ROADMAP.md#2027--commercial-store-resumption).
+
+## December 2026 storefront refresh
+
+A visual refresh of the storefront followed the closure. The user approved the mockup on 22 December 2026. See [design notes](DESIGN_NOTES.md#december-2026-storefront-refresh). API and database behavior are unchanged. It is not deployed.

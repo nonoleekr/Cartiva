@@ -19,7 +19,7 @@ const detail = z.object({ data: summary.extend({
 const statusColors = { PLACED: 'bg-blue-100 text-blue-900', PROCESSING: 'bg-amber-100 text-amber-900',
   SHIPPED: 'bg-indigo-100 text-indigo-900', DELIVERED: 'bg-emerald-100 text-emerald-900' };
 const badge = 'inline-block rounded-full px-3 py-1 text-xs font-semibold';
-const action = 'inline-flex rounded border border-emerald-700 px-3 py-2 font-semibold text-emerald-900 hover:bg-emerald-50';
+const action = 'btn btn-outline';
 function Status({ value }: { value: typeof stages[number] }) {
   return <span className={badge + ' ' + statusColors[value]}>{value[0] + value.slice(1).toLowerCase()}</span>;
 }
@@ -29,7 +29,7 @@ export function CustomerOrderHistory() {
   const [params, setParams] = useSearchParams();
   const [error, setError] = useState('');
   return <section className="space-y-5 py-10">
-    <h1 className="text-3xl font-semibold">My Orders</h1>
+    <h1 className="page-title">My Orders</h1>
     <form key={params.toString()} className="flex flex-wrap items-end gap-3" onSubmit={event => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
@@ -42,17 +42,17 @@ export function CustomerOrderHistory() {
       if (status) query.set('status', status);
       setParams(query);
     }}>
-      <label className="grid flex-1 gap-1 sm:flex-none">Order ID<input name="q" type="search" maxLength={36}
+      <label className="grid basis-full gap-1 sm:basis-auto">Order ID<input name="q" type="search" maxLength={36}
         defaultValue={params.get('q') ?? ''} aria-describedby={error ? 'order-search-error' : undefined}
-        className="min-w-0 rounded border border-stone-400 p-2" /></label>
+        className="field min-w-0" /></label>
       <label className="grid gap-1">Status<select aria-label="Status" name="status" defaultValue={params.get('status') ?? ''}
-        className="rounded border border-stone-400 p-2"><option value="">All statuses</option>
+        className="field"><option value="">All statuses</option>
         {stages.map(stage => <option key={stage} value={stage}>{stage[0] + stage.slice(1).toLowerCase()}</option>)}</select></label>
       <button className={action}>Apply filters</button>
       {(params.has('q') || params.has('status')) && <button type="button" className={action} onClick={() => { setError(''); setParams({}); }}>Clear filters</button>}
     </form>
     {error && <p id="order-search-error" role="alert" className="text-red-800">{error}</p>}
-    <HistoryResults key={params.toString()} query={params.toString()} update={setParams} />
+    <HistoryResults key={'results:' + params.toString()} query={params.toString()} update={setParams} />
   </section>;
 }
 
@@ -69,7 +69,7 @@ function HistoryPage({ query, update, retry }: { query: string; update: (params:
   const params = new URLSearchParams(query);
   return <>
     {!items.length ? <p role="status">{params.has('q') || params.has('status') ? 'No orders match these filters.' : 'No orders on this page.'}</p> :
-      <div className="overflow-x-auto rounded border border-stone-200" tabIndex={0} role="region" aria-label="Order history results">
+      <div className="overflow-x-auto rounded-xl border border-stone-200" tabIndex={0} role="region" aria-label="Order history results">
         <table className="w-full whitespace-nowrap text-left text-sm [&_td]:border-t [&_td]:border-stone-200 [&_td]:p-3 [&_th]:p-3">
           <thead className="bg-stone-100"><tr>{['Order ID', 'Order date', 'Items', 'Total amount', 'Payment status', 'Order status', 'Actions'].map(name =>
             <th key={name} scope="col">{name}</th>)}</tr></thead>
@@ -99,7 +99,7 @@ function OrderDetail({ id, retry }: { id: string; retry: () => void }) {
   const shipping = order.shipping;
   return <section className="max-w-3xl space-y-5 py-10">
     <Link className={action} to="/orders">← My Orders</Link>
-    <h1 className="text-3xl font-semibold">Order details</h1>
+    <h1 className="page-title">Order details</h1>
     <p className="break-all font-mono">{order.id}</p>
     <div className="flex flex-wrap items-center gap-3"><time dateTime={order.createdAt}>{date(order.createdAt)}</time>
       <Status value={order.status} /><Payment /></div>
@@ -109,7 +109,7 @@ function OrderDetail({ id, retry }: { id: string; retry: () => void }) {
         <span>{money(item.unitPriceMinor * item.quantity)}</span></li>)}</ul>
     <h2 className="text-xl font-semibold">Shipping address</h2>
     <p>{shipping.recipientName}, {shipping.addressLine1}, {shipping.postalCode} {shipping.city}, Malaysia</p>
-    <dl className="grid grid-cols-[1fr_auto] gap-2 rounded border border-stone-200 p-4">
+    <dl className="grid grid-cols-[1fr_auto] gap-2 rounded-xl border border-stone-200 p-4">
       <dt>Subtotal</dt><dd>{money(order.totalMinor)}</dd><dt>Shipping</dt><dd>{money(0)}</dd>
       <dt>Tax</dt><dd>{money(0)}</dd><dt className="font-bold">Total</dt><dd className="font-bold">{money(order.totalMinor)}</dd>
     </dl>

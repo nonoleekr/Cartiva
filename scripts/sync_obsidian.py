@@ -141,7 +141,7 @@ Catalog/product/cart UI uses the real API and an account-owned PostgreSQL cart.
 - [Project instructions](reference/AGENTS.md)
 - [Obsidian update workflow](reference/docs/OBSIDIAN_WORKFLOW.md)
 
-Repository: `D:/Coding_Projects/Cartiva`. The original Java repository is reference-only.
+Repository: `D:/Ronald/Projects/Cartiva`. The original Java repository is reference-only.
 Recorded results are historical; inspect current source and run relevant checks when resuming.
 
 ## Project documentation
