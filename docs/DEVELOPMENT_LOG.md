@@ -101,3 +101,10 @@ Saved product publication and My Orders as b5f5e22, and filterable owner-scoped 
 ## 24 November 2026 — Portfolio phase closure
 
 Recorded the accepted live baseline, project limitations and commercial resumption roadmap. Updated README, the release handoff and the Obsidian hub. The closure checkpoint changes documentation only.
+
+## 25 December 2026 — Per-visitor sign-in limits and security headers
+
+- Added `CLIENT_IP_HEADER` so a deployment behind a proxy counts sign-in attempts per visitor. Only `cf-connecting-ip` is accepted; a missing or invalid value falls back to the socket address.
+- Added browser security headers to every response. Turned off zod's generated code in the browser because the content security policy blocks it.
+- Lint, type checks, builds, 27 HTTP/configuration tests, 51 PostgreSQL tests and the compiled-server smoke passed on Node 22.24.0. Chromium opened the main pages and signed up under the new policy, for this branch and for the storefront refresh.
+- Not deployed. The hosted sign-in limit checks in the runbook and the Obsidian sync are pending.

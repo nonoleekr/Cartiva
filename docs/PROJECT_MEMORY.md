@@ -38,7 +38,9 @@ No checkout, orders, admin CRUD/fulfillment or deployment yet. Admin role middle
 - `apps/api/src/modules/auth/`: Better Auth, password policy 12–128 chars, transactional writes, seven-day absolute sessions, no cookie cache/rolling refresh. Signup always CUSTOMER. Current role read from DB; logout revokes session.
 - `/api/v1/me` excludes password/session tokens; `/csrf` is HMAC-bound to session ID. Future mutations must attach session → role if required → CSRF → validation/action.
 - Exact origin and JSON/16KB checks on auth POST; HttpOnly/SameSite=Lax; HTTPS/Secure in production. Auth response token fields are discarded, no browser storage persistence.
-- Rate limiting is single-instance memory and uses server-overwritten socket-peer IP. Actual hosted proxy-IP handling/distributed limits remain M7; Vite clients share a peer bucket.
+- Rate limiting is single-instance memory and counts by the address from `client-address.ts`: the header named in `CLIENT_IP_HEADER` when it holds a valid IP, otherwise the socket peer. Only `cf-connecting-ip` is allowed, set in `render.yaml` and unset locally, so Vite clients share a peer bucket. `X-Forwarded-For` is never read. Distributed limits remain future work.
+- `apps/api/src/lib/security-headers.ts` sets CSP (own files only, no framing), X-Frame-Options, nosniff and Referrer-Policy on every response, plus HSTS on HTTPS origins. A new external script, font or image host must be added to the CSP. `apps/web/src/lib/zod-setup.ts` must stay the first import in `main.tsx`.
+- Hosted checks still open: the two sign-in limit checks in the [runbook](RELEASE_RUNBOOK.md#hosted-acceptance-checks). Render does not document the Cloudflare header.
 - `apps/web/src/features/auth/`: parsed HTTP responses, session context/provider, forms/account. Session checks have a timeout, abort cleanup and revision guard against stale responses.
 - Local admin command requires an existing explicit email and `--confirm`, refuses remote/production DBs and revokes sessions. No default admin credentials.
 
