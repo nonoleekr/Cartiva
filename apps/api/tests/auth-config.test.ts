@@ -13,4 +13,9 @@ describe('auth configuration', () => {
     }
     expect(readAuthSettings({ BETTER_AUTH_SECRET: secret, APP_ORIGIN: 'https://shop.example', NODE_ENV: 'production' }).secureCookies).toBe(true);
   });
+  it('accepts only a known client address header', () => {
+    expect(readAuthSettings({ BETTER_AUTH_SECRET: secret }).clientIpHeader).toBeUndefined();
+    expect(readAuthSettings({ BETTER_AUTH_SECRET: secret, CLIENT_IP_HEADER: 'cf-connecting-ip' }).clientIpHeader).toBe('cf-connecting-ip');
+    expect(() => readAuthSettings({ BETTER_AUTH_SECRET: secret, CLIENT_IP_HEADER: 'x-forwarded-for' })).toThrow('CLIENT_IP_HEADER');
+  });
 });

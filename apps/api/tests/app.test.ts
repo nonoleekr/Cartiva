@@ -32,6 +32,15 @@ describe('HTTP foundation', () => {
     await request(app).post('/about').expect(404);
   });
 
+  it.each(['/about', '/api/v1/health/live', '/api/missing'])('sends browser protection headers with %s', async (url) => {
+    const { headers } = await request(createApp({ webDirectory })).get(url).set('Accept', 'text/html');
+    expect(headers['content-security-policy']).toContain("default-src 'self'");
+    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['strict-transport-security']).toBeUndefined();
+  });
+
   it('fails clearly when production assets are missing', () => {
     expect(() => createApp({ webDirectory: path.join(webDirectory, 'absent') })).toThrow('Run npm run build');
   });
