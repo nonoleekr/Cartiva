@@ -245,6 +245,44 @@ describe('simulated checkout on PostgreSQL', () => {
     expect((await database.product.findUniqueOrThrow({ where: { id: productId } })).stockQuantity).toBe(9);
   });
 
+  it('quotes without waiting for product locks, keeps one quote per customer and removes it with the order', async () => {
+    const user = users[0]!;
+    await mutation('post', '/api/v1/cart/items', user).send({ productId, quantity: 1 }).expect(200);
+    const first = await mutation('post', '/api/v1/checkout/quotes', user).send({}).expect(201);
+    const client = await sql.connect();
+    let second;
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT id FROM product WHERE id = $1 FOR UPDATE', [productId]);
+      second = await mutation('post', '/api/v1/checkout/quotes', user).timeout(2_000).send({}).expect(201);
+    } finally { await client.query('ROLLBACK'); client.release(); }
+    expect(await database.checkoutQuote.findMany({ where: { userId: user.id }, select: { id: true } })).toEqual([{ id: second.body.data.id }]);
+    const place = (quoteId: string) => mutation('post', '/api/v1/orders', user).set('Idempotency-Key', randomUUID())
+      .send({ quoteId, shipping: { recipientName: 'Fictional Customer', addressLine1: 'Demo Street', city: 'Ipoh', postalCode: '30000', country: 'MY' } });
+    await place(first.body.data.id).expect(409);
+    await place(second.body.data.id).expect(201);
+    expect(await database.checkoutQuote.count({ where: { userId: user.id } })).toBe(0);
+  });
+
+  it('limits new orders to ten an hour and still replays an earlier one', async () => {
+    const user = users[1]!;
+    const shipping = { recipientName: 'Fictional Customer', addressLine1: 'Demo Street', city: 'Ipoh', postalCode: '30000', country: 'MY' };
+    const quote = async () => {
+      await mutation('post', '/api/v1/cart/items', user).send({ productId, quantity: 1 }).expect(200);
+      return (await mutation('post', '/api/v1/checkout/quotes', user).send({}).expect(201)).body.data.id as string;
+    };
+    const place = (quoteId: string, key: string) => mutation('post', '/api/v1/orders', user).set('Idempotency-Key', key).send({ quoteId, shipping });
+    await database.customerOrder.deleteMany({ where: { userId: user.id } });
+    await database.customerOrder.createMany({ data: Array.from({ length: 9 }, () => ({ userId: user.id, retryKey: randomUUID(), requestHash: 'fixture', items: [], shipping, totalMinor: 0 })) });
+    const [tenth, key] = [await quote(), randomUUID()];
+    await place(tenth, key).expect(201);
+    const refused = await place(await quote(), randomUUID()).expect(429);
+    expect(refused.body.error.code).toBe('ORDER_LIMIT');
+    await place(tenth, key).expect(200);
+    await database.customerOrder.updateMany({ where: { userId: user.id }, data: { createdAt: new Date(Date.now() - 61 * 60_000) } });
+    await place(await quote(), randomUUID()).expect(201);
+  });
+
 });
 
 describe('administrator catalog and fulfillment', () => {

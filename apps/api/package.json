@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch --import tsx --env-file-if-exists=.env src/server.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && tsc -p tsconfig.scripts.json",
-    "test": "vitest run tests/app.test.ts tests/env.test.ts tests/seed-safety.test.ts tests/auth-config.test.ts",
+    "test": "vitest run tests/app.test.ts tests/env.test.ts tests/seed-safety.test.ts tests/auth-config.test.ts tests/user-limits.test.ts",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "db:generate": "prisma generate --config prisma7.config.ts",
