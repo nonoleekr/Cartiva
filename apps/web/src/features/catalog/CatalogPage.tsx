@@ -9,12 +9,14 @@ import { ProductCard } from './ProductCard';
 
 const grid = 'grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4';
 
-function CategoryChips({ selected, choose }: { selected: string; choose: (slug: string) => void }) {
+function CategoryChips({ selected, choose, retry }: { selected: string; choose: (slug: string) => void; retry: () => void }) {
   const state = useRemote(fetchCategories);
   const categories = state.status === 'ready' ? state.data.data : [];
-  return <div role="group" aria-label="Category" className="col-span-2 flex flex-wrap gap-2 lg:col-span-1 lg:row-start-2">
+  return <div role="group" aria-label="Category" className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:row-start-2">
     {[{ slug: '', name: 'All' }, ...categories].map(({ slug, name }) => <button key={slug} type="button" aria-pressed={slug === selected} onClick={() => choose(slug)}
       className={`min-h-11 cursor-pointer rounded-full border px-4.5 text-[15px] font-semibold ${slug === selected ? 'border-emerald-900 bg-emerald-900 text-white' : 'border-stone-400 bg-white hover:bg-stone-100'}`}>{name}</button>)}
+    {state.status === 'error' && <><p role="alert" className="text-[15px] text-red-800">Categories didn’t load.</p>
+      <button type="button" onClick={retry} className="min-h-11 text-[15px] font-semibold underline underline-offset-4">Try again</button></>}
   </div>;
 }
 
@@ -47,6 +49,7 @@ function CatalogResults({ query, retry, onTotal, changePage }: {
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((value) => value + 1);
   const [total, setTotal] = useState<number>();
   const query = new URLSearchParams(params); query.set('pageSize', '8');
   const serialized = query.toString();
@@ -82,8 +85,8 @@ export function CatalogPage() {
             <option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option>
           </select></label>
       </div>
-      <CategoryChips selected={params.get('category') ?? ''} choose={(slug) => update('category', slug)} />
+      <CategoryChips key={attempt} retry={retry} selected={params.get('category') ?? ''} choose={(slug) => update('category', slug)} />
     </div>
-    <CatalogResults key={`${serialized}:${attempt}`} query={serialized} retry={() => setAttempt((value) => value + 1)} onTotal={setTotal} changePage={(page) => update('page', String(page))} />
+    <CatalogResults key={`${serialized}:${attempt}`} query={serialized} retry={retry} onTotal={setTotal} changePage={(page) => update('page', String(page))} />
   </section>;
 }
