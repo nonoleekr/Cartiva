@@ -52,7 +52,7 @@ export function CustomerOrderHistory() {
       {(params.has('q') || params.has('status')) && <button type="button" className={action} onClick={() => { setError(''); setParams({}); }}>Clear filters</button>}
     </form>
     {error && <p id="order-search-error" role="alert" className="text-red-800">{error}</p>}
-    <HistoryResults key={params.toString()} query={params.toString()} update={setParams} />
+    <HistoryResults key={'results:' + params.toString()} query={params.toString()} update={setParams} />
   </section>;
 }
 

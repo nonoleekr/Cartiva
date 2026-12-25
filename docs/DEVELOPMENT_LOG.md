@@ -126,3 +126,9 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 - Added seven generated product images as 960 x 720 WebP files: desk lamp, desk mat, pen tray, glass vase, cushion cover, water bottle and packing cubes. They illustrate fictional products.
 - Evened out the backgrounds to match the existing samples. Added margin around the desk mat and pen tray so the square mobile crop keeps them whole.
 - The images must be deployed before Admin products reference them. No product records changed. Obsidian sync is pending.
+
+## 25 December 2026 — Storefront refresh review
+
+- Fixed My Orders adding a second filter form each time the filters changed. The form and the results shared a React key. The fault predates the refresh.
+- Ran the full gate on Node 24: lint, type checks, builds, 23 HTTP/configuration tests, 49 PostgreSQL tests and the compiled-server smoke. Chromium then checked sign-up, cart, checkout, order placement and order filters against a real local API and database, and the main pages at 390 px.
+- Added a beginner guide and replaced the README storefront screenshot. Not deployed. Obsidian sync is pending.
