@@ -28,10 +28,11 @@ function AddForm({ product, withQuantity }: { product: Product; withQuantity: bo
     } finally { setBusy(false); }
   }
 
-  return <form onSubmit={submit} noValidate className="mt-2">
-    {withQuantity && <label className="mb-4 grid max-w-32 gap-2 text-sm font-medium">Quantity<input type="number" min={1} max={99} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={busy || product.stockQuantity < 1} className="rounded border border-stone-400 px-3 py-2" /></label>}
-    <button type="submit" aria-label={`Add ${product.name} to cart`} disabled={busy || status === 'loading' || product.stockQuantity < 1} className="w-full rounded bg-emerald-900 px-3 py-2 text-sm font-semibold leading-5 text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Adding…' : product.stockQuantity > 0 ? 'Add to cart' : 'Out of stock'}</button>
-    {notice && <p role="status" className="mt-2 text-sm text-emerald-900">{notice} <Link to="/cart" className="font-semibold underline">View cart</Link></p>}
+  return <form onSubmit={submit} noValidate>
+    {withQuantity && <label className="mb-4 grid max-w-32 gap-2 text-sm font-medium">Quantity<input type="number" min={1} max={99} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={busy || product.stockQuantity < 1} className="field" /></label>}
+    <button type="submit" aria-label={`Add ${product.name} to cart`} disabled={busy || status === 'loading' || product.stockQuantity < 1} className={`btn w-full ${withQuantity ? 'btn-primary' : 'btn-outline'}`}>{busy ? 'Adding…' : product.stockQuantity < 1 ? 'Out of stock' : notice && !withQuantity ? 'Added. Add another' : 'Add to cart'}</button>
+    {/* Cards confirm inside the button so the grid does not shift. */}
+    {notice && <p role="status" className={withQuantity ? 'mt-2 text-sm text-emerald-900' : 'sr-only'}>{notice}{withQuantity && <> <Link to="/cart" className="font-semibold underline">View cart</Link></>}</p>}
     {error && <p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}
   </form>;
 }

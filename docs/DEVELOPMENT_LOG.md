@@ -102,6 +102,37 @@ Saved product publication and My Orders as b5f5e22, and filterable owner-scoped 
 
 Recorded the accepted live baseline, project limitations and commercial resumption roadmap. Updated README, the release handoff and the Obsidian hub. The closure checkpoint changes documentation only.
 
+## 22 December 2026 — Storefront visual defect fixes
+
+- Corrected mis-encoded punctuation in the storefront footer and sign-up form.
+- Moved the global link reset into the Tailwind base layer. Unlayered CSS beats every layered utility, so the reset had been cancelling each `underline` class.
+- Hid pagination when a list has only one page. This applies to the catalog, order history and admin lists.
+- Added 960 x 720 WebP sample images (6-55 KB) for seeds and new products. The PNG files keep their paths because existing product rows reference them, and shrank from 1.3-2.0 MB to about 0.4 MB.
+- Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22, not the pinned Node 24. Chromium checked the catalog, sign-up and admin sign-in with stubbed API data. PostgreSQL integration tests were not run. Not deployed. Obsidian sync is pending.
+
+## 22 December 2026 — Storefront refresh
+
+- Added shared button, field and title styles, the Figtree font, a logo mark and favicon, a header cart count and a mobile menu.
+- Rebuilt the catalog controls and product cards. Sign-in and sign-up now use a centered card.
+- Lint, type checks, builds and 23 HTTP/configuration tests passed on Node 22. Chromium checked 1280 and 375 px with stubbed API data. PostgreSQL integration tests were not run. Obsidian sync is pending.
+
+## 22 December 2026 — Two-column checkout
+
+- Added a step indicator, an order summary with thumbnails and an empty-cart message. Requests to the API are unchanged apart from reading the cart.
+- Chromium checked prefill, invalid postcode, review, edit, a 409 conflict, placement and the empty cart with stubbed API data. The same lint, type, build and test gates passed.
+
+## 22 December 2026 — Catalog product images
+
+- Added seven generated product images as 960 x 720 WebP files: desk lamp, desk mat, pen tray, glass vase, cushion cover, water bottle and packing cubes. They illustrate fictional products.
+- Evened out the backgrounds to match the existing samples. Added margin around the desk mat and pen tray so the square mobile crop keeps them whole.
+- The images must be deployed before Admin products reference them. No product records changed. Obsidian sync is pending.
+
+## 25 December 2026 — Storefront refresh review
+
+- Fixed My Orders adding a second filter form each time the filters changed. The form and the results shared a React key. The fault predates the refresh.
+- Ran the full gate on Node 24: lint, type checks, builds, 23 HTTP/configuration tests, 49 PostgreSQL tests and the compiled-server smoke. Chromium then checked sign-up, cart, checkout, order placement and order filters against a real local API and database, and the main pages at 390 px.
+- Added a beginner guide and replaced the README storefront screenshot. Not deployed. Obsidian sync is pending.
+
 ## 25 December 2026 — Per-visitor sign-in limits and security headers
 
 - Added `CLIENT_IP_HEADER` so a deployment behind a proxy counts sign-in attempts per visitor. Only `cf-connecting-ip` is accepted; a missing or invalid value falls back to the socket address.

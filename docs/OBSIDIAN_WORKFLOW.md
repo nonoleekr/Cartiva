@@ -4,7 +4,7 @@ Requested by the user on 23 November 2026 before starting M4.
 
 ## Locations and ownership
 
-- Repository: `D:/Coding_Projects/Cartiva`, source of versioned technical documents.
+- Repository: `D:/Ronald/Projects/Cartiva`, source of versioned technical documents.
 - Vault: `D:/Ronald/Documents/obsidian_vault`.
 - Project hub: `Projects/Cartiva/Cartiva.md`.
 - Linked copies: `Projects/Cartiva/reference/` preserves the repository document hierarchy.

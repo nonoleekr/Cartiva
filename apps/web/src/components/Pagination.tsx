@@ -1,6 +1,7 @@
 export function Pagination({ label, page, total, hasNext, change }: {
   label: string; page: number; total?: number; hasNext: boolean; change: (page: number) => void;
 }) {
+  if (page <= 1 && !hasNext) return null;
   return <nav aria-label={label} className="page-controls">
     <button type="button" className="page-button" disabled={page <= 1} onClick={() => change(page - 1)}>
       <span aria-hidden="true">← </span>Previous

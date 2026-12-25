@@ -3,13 +3,21 @@ import type { Product } from './api';
 import { money } from '../../lib/money';
 import { AddToCart } from '../cart/AddToCart';
 
+// Matches the low-stock threshold shown in the Admin Portal.
+const LOW_STOCK = 5;
+
 export function ProductCard({ product }: { product: Product }) {
-  return <article className="min-w-0">
-    <Link to={`/products/${product.slug}`} className="block" aria-label={`View ${product.name}`}><img src={product.imagePath} alt={product.name} width={400} height={300} loading="lazy" className="aspect-[12/7] w-full bg-stone-100 object-cover" /></Link>
-    <h2 className="mt-2 text-base font-semibold leading-5"><Link to={`/products/${product.slug}`} className="text-emerald-950 underline decoration-emerald-900/40 underline-offset-3">{product.name}</Link></h2>
-    <p className="text-sm leading-5 text-stone-600">{product.category.name}</p>
-    <p className="font-semibold leading-6">{money(product.priceMinor)}</p>
-    <p className={`text-sm leading-5 ${product.stockQuantity > 0 ? 'text-emerald-800' : 'text-stone-600'}`}>{product.stockQuantity > 0 ? 'In stock' : 'Out of stock'}</p>
-    <AddToCart product={product} />
+  const low = product.stockQuantity > 0 && product.stockQuantity <= LOW_STOCK;
+  return <article className="flex min-w-0 flex-col">
+    <Link to={`/products/${product.slug}`} className="block" aria-label={`View ${product.name}`}>
+      <img src={product.imagePath} alt="" width={960} height={720} loading="lazy" className="aspect-square w-full rounded-lg bg-stone-200 object-cover sm:aspect-4/3" />
+    </Link>
+    <div className="mt-3 leading-snug sm:flex sm:justify-between sm:gap-3">
+      <h2 className="min-w-0 font-semibold break-words"><Link to={`/products/${product.slug}`} className="text-emerald-950 hover:underline">{product.name}</Link></h2>
+      <p className="font-bold whitespace-nowrap">{money(product.priceMinor)}</p>
+    </div>
+    <p className="mt-1 text-sm text-stone-600"><span className="hidden sm:inline">{product.category.name}</span>
+      {low && <span className="font-semibold text-amber-800"><span aria-hidden="true" className="hidden sm:inline"> · </span>Only {product.stockQuantity} left</span>}</p>
+    <div className="mt-auto pt-3"><AddToCart product={product} /></div>
   </article>;
 }
