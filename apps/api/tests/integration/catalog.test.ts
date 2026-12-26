@@ -26,6 +26,9 @@ describe('real PostgreSQL public catalog', () => {
     expect(await database.product.count()).toBe(26);
     expect(await database.category.count()).toBe(3);
     expect(await database.user.count()).toBe(0);
+    const names = (await database.product.findMany({ select: { name: true } })).map(product => product.name);
+    expect(new Set(names).size).toBe(26);
+    expect(names.filter(name => /sample|fixture|\d/i.test(name))).toEqual([]);
   });
 
   it('paginates active products with no overlap and explicit public DTOs', async () => {
@@ -42,9 +45,9 @@ describe('real PostgreSQL public catalog', () => {
   it('finds case-insensitive names/descriptions outside the first sorted page', async () => {
     const first = await request(app).get('/api/v1/products?sort=price-asc').expect(200);
     expect(first.body.data.some((item: { slug: string }) => item.slug === 'sample-item-25')).toBe(false);
-    const result = await request(app).get('/api/v1/products?q=AMBER%20TELESCOPE&sort=price-asc').expect(200);
+    const result = await request(app).get('/api/v1/products?q=RECYCLED%20PAPER&sort=price-asc').expect(200);
     expect(result.body.data.map((item: { slug: string }) => item.slug)).toEqual(['sample-item-25']);
-    const name = await request(app).get('/api/v1/products?q=sample%20desk').expect(200);
+    const name = await request(app).get('/api/v1/products?q=desk%20lamp').expect(200);
     expect(name.body.data.length).toBeGreaterThan(0);
   });
 
