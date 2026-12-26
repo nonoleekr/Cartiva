@@ -67,6 +67,8 @@ const fields = [
   { name: 'city', label: 'City', autoComplete: 'address-level2', wide: false }
 ] as const;
 
+const postcodeHint = '5 digits, such as 50000';
+
 const loadSavedShipping = (signal: AbortSignal) =>
   requestJson('/api/v1/checkout/saved-shipping', wrap(shippingSchema.nullable()), { signal });
 
@@ -121,7 +123,7 @@ function CheckoutForm({ saved }: { saved: Shipping | null }) {
       const { key, ...body } = intent;
       const { data } = await post('/api/v1/orders', z.object({ id: z.uuid() }), body, key);
       void fetchCart().catch(() => undefined); // Refreshes the header count.
-      navigate('/orders/' + data.id, { replace: true });
+      navigate('/orders/' + data.id, { replace: true, state: { placed: true } });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to place the order.');
       if (reason instanceof HttpError && reason.status === 409) {
@@ -155,10 +157,12 @@ function CheckoutForm({ saved }: { saved: Shipping | null }) {
         <form id="shipping-form" onSubmit={review} hidden={reviewing}>
           <h2 className="text-[22px] font-bold">Shipping address</h2>
           {saved && <p className="mt-2 text-[15px] text-stone-600">Your saved shipping details are prefilled. You can edit them for this order.</p>}
-          <fieldset disabled={busy} className="mt-5 grid gap-5 sm:grid-cols-[1fr_2fr]">
+          <fieldset disabled={busy} className="mt-5 grid gap-5 items-start sm:grid-cols-[1fr_2fr]">
             {fields.map(({ name, label, autoComplete, wide }) => <label key={name} className={`grid gap-1.5 text-[15px] font-semibold ${wide ? 'sm:col-span-2' : ''}`}>{label}
               <input name={name} defaultValue={saved?.[name] ?? ''} required autoComplete={autoComplete} maxLength={name === 'postalCode' ? 5 : 120}
-                pattern={name === 'postalCode' ? '[0-9]{5}' : undefined} inputMode={name === 'postalCode' ? 'numeric' : undefined} className="field w-full" /></label>)}
+                pattern={name === 'postalCode' ? '[0-9]{5}' : undefined} inputMode={name === 'postalCode' ? 'numeric' : undefined}
+                title={name === 'postalCode' ? postcodeHint : undefined} aria-describedby={name === 'postalCode' ? 'postcode-hint' : undefined} className="field w-full" />
+              {name === 'postalCode' && <span id="postcode-hint" aria-hidden="true" className="text-sm font-normal text-stone-600">{postcodeHint}</span>}</label>)}
             <p className="text-[15px] text-stone-600 sm:col-span-2">Ships within Malaysia only.</p>
             <label className="flex min-h-11 items-center gap-3 sm:col-span-2"><input type="checkbox" name="saveShipping" className="size-5 accent-emerald-900" /> Save this address for future orders</label>
           </fieldset>
