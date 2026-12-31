@@ -1,29 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type { Product } from '../catalog/api';
 import { useSession } from '../auth/useSession';
 import { HttpError } from '../../lib/http';
 import { mutateCart } from './api';
+import { readCartResult } from './pending';
+import type { PendingItem } from './pending';
 
 function AddForm({ product, withQuantity }: { product: Product; withQuantity: boolean }) {
   const { user, status, refresh } = useSession();
   const navigate = useNavigate();
-  const [quantity, setQuantity] = useState('1');
+  const location = useLocation();
+  // Signing in adds the item the shopper picked before, then returns here with the result.
+  const [result] = useState(() => withQuantity ? readCartResult(location.state) : undefined);
+  const [quantity, setQuantity] = useState(result?.error ? String(result.quantity) : '1');
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
+  const [notice, setNotice] = useState(result && !result.error ? 'Added to your cart.' : '');
+  const [error, setError] = useState(result?.error ?? '');
   const returnTo = `/sign-in?returnTo=${encodeURIComponent(`/products/${product.slug}`)}`;
+
+  // Forget the result, so a refresh does not announce it again.
+  useEffect(() => {
+    if (result) void navigate(`/products/${product.slug}`, { replace: true, state: null });
+  }, [result, navigate, product.slug]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice(''); setError('');
-    if (!user) { navigate(returnTo); return; }
     const desired = Number(quantity);
     if (!Number.isInteger(desired) || desired < 1 || desired > 99) { setError('Choose a whole quantity from 1 to 99.'); return; }
+    const pendingItem: PendingItem = { productId: product.id, name: product.name, quantity: desired };
+    if (!user) { navigate(returnTo, { state: { pendingItem } }); return; }
     setBusy(true);
     try { await mutateCart('add', product.id, desired); setNotice('Added to your cart.'); }
     catch (reason) {
-      if (reason instanceof HttpError && reason.status === 401) { await refresh(); navigate(returnTo); }
+      if (reason instanceof HttpError && reason.status === 401) { await refresh(); navigate(returnTo, { state: { pendingItem } }); }
       else setError(reason instanceof Error ? reason.message : 'Unable to add this item. Please try again.');
     } finally { setBusy(false); }
   }

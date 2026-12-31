@@ -43,7 +43,17 @@ export function App() {
         <Route path="/sign-in" element={<AuthPage key="sign-in" mode="sign-in" />} />
         <Route path="/sign-up" element={<AuthPage key="sign-up" mode="sign-up" />} />
         <Route path="/account" element={<AccountPage />} />
-        <Route path="/about" element={<section className="max-w-2xl py-16 sm:py-24"><h1 className="page-title">Built to learn. Built step by step.</h1><p className="mt-6 text-lg leading-8 text-stone-600">Cartiva is an independent e-commerce learning project. This first milestone connects a React interface to an Express API.</p><p className="mt-4 leading-7 text-stone-600">Browse the illustrative catalog and manage a cart saved to your account. Checkout and orders are simulated.</p><Link to="/" className="mt-8 inline-block font-semibold text-emerald-900 underline underline-offset-4">Back to home</Link></section>} />
+        <Route path="/about" element={<section className="max-w-2xl py-16 sm:py-24"><h1 className="page-title">Built to learn. Built step by step.</h1><p className="mt-6 text-lg leading-8 text-stone-600">Cartiva is an independent e-commerce learning project: a complete demo shop with its own Admin Portal.</p>
+          <h2 className="mt-10 text-xl font-semibold">What you can try</h2>
+          <ul className="mt-4 grid list-disc gap-2 pl-5 leading-7 text-stone-600">
+            <li>Search, filter and sort the sample catalog.</li>
+            <li>Create an account and keep a cart that is saved to it.</li>
+            <li>Check out with a fictional address, then follow the order in My Orders.</li>
+          </ul>
+          <p className="mt-4 leading-7 text-stone-600">Store owners use the Admin Portal to manage products, categories, stock and orders. Checkout is simulated, so no payment is taken and nothing is delivered.</p>
+          <h2 className="mt-10 text-xl font-semibold">How it is built</h2>
+          <p className="mt-4 leading-7 text-stone-600">The shop is a React app that talks to an Express API, with data in PostgreSQL. The server checks every price, stock level and permission itself. <a href="https://github.com/nonoleekr/Cartiva" className="font-semibold text-emerald-900 underline underline-offset-4">See the code on GitHub</a>.</p>
+          <Link to="/" className="mt-8 inline-block font-semibold text-emerald-900 underline underline-offset-4">Back to home</Link></section>} />
         <Route path="*" element={<section className="py-16"><h1 className="page-title">Page not found</h1><Link to="/" className="mt-6 inline-block underline">Return home</Link></section>} />
       </Routes>
     </main>
