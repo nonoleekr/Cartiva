@@ -19,6 +19,10 @@ const inputSchema = z.strictObject({
   saveShipping: z.boolean().optional()
 });
 
+// Accepts a full order ID, or the first 8 characters that My Orders shows.
+const orderSearch = z.string().trim().toLowerCase().transform(value => value.replace(/^#/, ''))
+  .pipe(z.union([z.uuid(), z.string().regex(/^[0-9a-f]{8}$/), z.literal('')]));
+
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
   if (!result.success) throw new ApiError(400, 'VALIDATION_ERROR', 'Invalid checkout request.');
@@ -135,7 +139,10 @@ export function checkoutRoutes(auth: Auth, database: Database, settings: AuthSet
   router.get('/orders', session, async (request, response) => {
     const userId = response.locals.identity.user.id as string;
     const page = parse(z.string().regex(/^[1-9]\d{0,4}$/).transform(Number), request.query.page ?? '1');
-    const id = parse(z.union([z.uuid(), z.literal('')]), request.query.q ?? '');
+    const search = parse(orderSearch, request.query.q ?? '');
+    // UUIDs sort by their characters, so a range finds every ID with this start.
+    const id = search.length === 8
+      ? { gte: `${search}-0000-0000-0000-000000000000`, lte: `${search}-ffff-ffff-ffff-ffffffffffff` } : search;
     const status = parse(z.enum(['', 'PLACED', 'PROCESSING', 'SHIPPED', 'DELIVERED']), request.query.status ?? '');
     const items = await database.customerOrder.findMany({
       where: { userId, ...(id ? { id } : {}), ...(status ? { status } : {}) },

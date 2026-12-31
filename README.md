@@ -37,7 +37,7 @@ npm run auth:setup
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Use that exact host so the development session and origin checks match. The dev API listens on port 3001 and Vite proxies API calls. Local PostgreSQL binds to port 5434. Prisma client generation runs during installation. Stop dev processes before reinstalling dependencies on Windows.
+Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Use that exact host so the development session and origin checks match. If the page opens before the API is ready, products may not load. Wait a few seconds and refresh. The dev API listens on port 3001 and Vite proxies API calls. Local PostgreSQL binds to port 5434. Prisma client generation runs during installation. Stop dev processes before reinstalling dependencies on Windows.
 
 The auth setup generates a secret in the ignored local environment file. See [the environment example](apps/api/.env.example). To open the Admin Portal locally, register an account, replace the example email below with that account's email, and run:
 

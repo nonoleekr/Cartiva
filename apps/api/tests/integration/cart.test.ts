@@ -72,7 +72,9 @@ describe('owned cart on real PostgreSQL', () => {
   it('rejects cumulative stock overflow and preserves cart/revision on failure', async () => {
     await mutation('post', '/api/v1/cart/items').send({ productId, quantity: 6 }).expect(200);
     const response = await mutation('post', '/api/v1/cart/items').send({ productId, quantity: 6 }).expect(409);
-    expect(response.body.error.code).toBe('STOCK_CONFLICT');
+    expect(response.body.error).toMatchObject({ code: 'STOCK_CONFLICT', message: 'Only 10 available, and your cart already has 6.' });
+    const replaced = await mutation('patch', `/api/v1/cart/items/${productId}`).send({ quantity: 11 }).expect(409);
+    expect(replaced.body.error.message).toBe('Only 10 available.');
     const stored = await request(app).get('/api/v1/cart').set('Cookie', users[0]!.cookie).expect(200);
     expect(stored.body.data).toMatchObject({ totalQuantity: 6, revision: 1 });
   });
@@ -171,6 +173,15 @@ describe('simulated checkout on PostgreSQL', () => {
     const list = await request(app).get('/api/v1/orders').set('Cookie', users[winner]!.cookie)
       .query({ q: id, status: 'PLACED' }).expect(200);
     expect(list.body.data.items).toEqual([expect.objectContaining({ id, itemCount: 1 })]);
+    const search = (q: string, user = users[winner]!) => request(app).get('/api/v1/orders').query({ q }).set('Cookie', user.cookie);
+    const shortId = id.slice(0, 8);
+    for (const q of [id, shortId, `#${shortId}`, ` ${shortId.toUpperCase()} `]) {
+      const found = await search(q).expect(200);
+      expect(found.body.data.items.map((item: { id: string }) => item.id)).toEqual([id]);
+    }
+    expect((await search(shortId === '00000000' ? '11111111' : '00000000').expect(200)).body.data.items).toEqual([]);
+    expect((await search(shortId, users[1 - winner]!).expect(200)).body.data.items).toEqual([]);
+    for (const q of [id.slice(0, 7), 'zzzzzzzz', '%']) await search(q).expect(400);
     const other = await request(app).get('/api/v1/orders').set('Cookie', users[1 - winner]!.cookie)
       .query({ q: id }).expect(200);
     expect(other.body.data.items).toEqual([]);

@@ -76,7 +76,7 @@ export function CatalogPage() {
       <form key={search} role="search" onSubmit={submit} className="flex gap-2 lg:w-95">
         <label htmlFor="catalog-search" className="sr-only">Search products</label>
         <input id="catalog-search" name="q" type="search" defaultValue={search} maxLength={100} placeholder="Search products" className="field min-w-0 flex-1" />
-        <button aria-label="Search" className="btn btn-primary w-11 px-0 max-sm:hidden"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2 17 17" /></svg></button>
+        <button aria-label="Search" className="btn btn-primary w-11 px-0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2 17 17" /></svg></button>
       </form>
       <div className="flex items-center justify-end gap-4 text-[15px] lg:col-start-2 lg:row-start-2">
         <p role="status" className="text-stone-600 max-sm:sr-only">{total !== undefined && `${total} ${total === 1 ? 'product' : 'products'}`}</p>

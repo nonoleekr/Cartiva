@@ -9,7 +9,7 @@ import { useRemote } from '../../lib/useRemote';
 import { fetchCart, mutateCart } from './api';
 import type { Cart, CartItem } from './api';
 
-type Change = (action: 'replace' | 'remove', id: string, quantity?: number) => Promise<void>;
+type Change = (action: 'replace' | 'remove', id: string, quantity?: number) => Promise<boolean>;
 
 function CartLine({ item, busy, change }: { item: CartItem; busy: boolean; change: Change }) {
   const [quantity, setQuantity] = useState(String(item.quantity));
@@ -19,13 +19,14 @@ function CartLine({ item, busy, change }: { item: CartItem; busy: boolean; chang
     event.preventDefault(); setError('');
     const next = Number(quantity);
     if (!Number.isInteger(next) || next < 1 || next > 99) { setError('Choose a whole quantity from 1 to 99.'); return; }
-    await change('replace', item.productId, next);
+    // The cart did not change, so show the quantity it still has.
+    if (!await change('replace', item.productId, next)) setQuantity(String(item.quantity));
   }
   return <article className="grid gap-4 border-t border-stone-200 py-6 sm:grid-cols-[144px_1fr]">
     <img src={item.imagePath} alt={item.productName} width={192} height={144} className="aspect-4/3 w-32 rounded-lg bg-stone-200 object-cover sm:w-36" />
     <div className="min-w-0"><div className="flex flex-wrap justify-between gap-3"><h2 className="font-semibold text-emerald-950">{unavailable ? item.productName : <Link to={`/products/${item.slug}`} className="underline underline-offset-3">{item.productName}</Link>}</h2><strong>{money(item.lineTotalMinor)}</strong></div>
       <p className="mt-1 text-sm text-stone-600">{money(item.unitPriceMinor)} each</p>
-      <p className={`mt-2 text-sm ${item.availability === 'AVAILABLE' ? 'text-emerald-800' : 'text-red-800'}`}>{unavailable ? 'No longer available. You can remove this item.' : item.availability === 'INSUFFICIENT_STOCK' ? `Only ${item.availableStock} available. Reduce the quantity or remove this item.` : 'In stock'}</p>
+      <p className={`mt-2 text-sm ${item.availability === 'AVAILABLE' ? 'text-emerald-800' : 'text-red-800'}`}>{unavailable ? 'No longer available. You can remove this item.' : item.availability === 'INSUFFICIENT_STOCK' ? `Only ${item.availableStock} available. Reduce the quantity or remove this item.` : `${item.availableStock} in stock`}</p>
       <form onSubmit={submit} noValidate className="mt-4 flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-sm">Quantity<input aria-label={`Quantity for ${item.productName}`} type="number" min={1} max={99} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={busy || unavailable || item.availableStock === 0} className="field w-20" /></label>
         <button disabled={busy || unavailable || item.availableStock === 0} className="btn btn-outline">Update</button>
@@ -44,13 +45,14 @@ function CartEditor({ initial, retry }: { initial: Cart; retry: () => void }) {
   const { refresh } = useSession();
   const change: Change = async (action, productId, quantity = 1) => {
     setBusy(true); setError(''); setNotice('');
-    try { setCart((await mutateCart(action, productId, quantity)).data); setNotice(action === 'remove' ? 'Item removed.' : 'Cart updated.'); }
+    try { setCart((await mutateCart(action, productId, quantity)).data); setNotice(action === 'remove' ? 'Item removed.' : 'Cart updated.'); return true; }
     catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to update cart.');
       if (reason instanceof HttpError && reason.status === 401) await refresh();
       else if (reason instanceof HttpError && reason.status === 409) {
         try { setCart((await fetchCart()).data); } catch { /* Keep the original error and let the user refresh explicitly. */ }
       }
+      return false;
     } finally { setBusy(false); }
   };
   return <>

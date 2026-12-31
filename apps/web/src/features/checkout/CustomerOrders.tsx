@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { Pagination } from '../../components/Pagination';
 import { ErrorState, LoadingState } from '../../components/RequestState';
@@ -34,7 +34,7 @@ export function CustomerOrderHistory() {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
       const q = String(form.get('q')).trim();
-      if (q && !z.uuid().safeParse(q).success) { setError('Enter the full order ID from your order details.'); return; }
+      if (q && !/^#?[0-9a-f]{8}$/i.test(q) && !z.uuid().safeParse(q).success) { setError('Enter the order ID as the list shows it, such as #681dc2b0.'); return; }
       setError('');
       const query = new URLSearchParams();
       if (q) query.set('q', q);
@@ -42,7 +42,7 @@ export function CustomerOrderHistory() {
       if (status) query.set('status', status);
       setParams(query);
     }}>
-      <label className="grid basis-full gap-1 sm:basis-auto">Order ID<input name="q" type="search" maxLength={36}
+      <label className="grid basis-full gap-1 sm:basis-auto">Order ID<input name="q" type="search" maxLength={36} placeholder="#681dc2b0"
         defaultValue={params.get('q') ?? ''} aria-describedby={error ? 'order-search-error' : undefined}
         className="field min-w-0" /></label>
       <label className="grid gap-1">Status<select aria-label="Status" name="status" defaultValue={params.get('status') ?? ''}
@@ -86,6 +86,9 @@ function HistoryPage({ query, update, retry }: { query: string; update: (params:
   </>;
 }
 
+// Stable identity, so React runs it once when the page mounts instead of on every render.
+const focusOnMount = (element: HTMLElement | null) => { element?.focus(); };
+
 export function CustomerOrderDetail({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0);
   return <OrderDetail key={attempt} id={id} retry={() => setAttempt(value => value + 1)} />;
@@ -93,13 +96,15 @@ export function CustomerOrderDetail({ id }: { id: string }) {
 function OrderDetail({ id, retry }: { id: string; retry: () => void }) {
   const load = useCallback((signal: AbortSignal) => requestJson('/api/v1/orders/' + encodeURIComponent(id), detail, { signal }), [id]);
   const result = useRemote(load);
+  const placed = z.object({ placed: z.literal(true) }).safeParse(useLocation().state).success;
   if (result.status === 'loading') return <LoadingState message="Loading order…" />;
   if (result.status === 'error') return <ErrorState message={result.message} retry={retry} />;
   const order = result.data.data;
   const shipping = order.shipping;
   return <section className="max-w-3xl space-y-5 py-10">
     <Link className={action} to="/orders">← My Orders</Link>
-    <h1 className="page-title">Order details</h1>
+    <h1 ref={placed ? focusOnMount : undefined} tabIndex={-1} className="page-title outline-none">{placed ? 'Order placed' : 'Order details'}</h1>
+    {placed && <p className="notice">Thank you! This is a demo, so nothing will be charged or delivered. You can find this order again in My Orders.</p>}
     <p className="break-all font-mono">{order.id}</p>
     <div className="flex flex-wrap items-center gap-3"><time dateTime={order.createdAt}>{date(order.createdAt)}</time>
       <Status value={order.status} /><Payment /></div>
