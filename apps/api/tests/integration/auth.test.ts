@@ -116,15 +116,37 @@ describe('database-backed authentication', () => {
     const secureApp = createApp({ database, authSettings: { ...settings, origin: 'https://cartiva.example', secureCookies: true } });
     const response = await request(secureApp).post('/api/auth/sign-in/email').set('Origin', 'https://cartiva.example').send({ email, password }).expect(200);
     expect((response.headers['set-cookie'] as unknown as string[]).join(' ')).toMatch(/; Secure/i);
+    expect(response.headers['strict-transport-security']).toContain('max-age=');
   });
 
   it('limits repeated sign-in attempts even with spoofed forwarding headers', async () => {
     let limited = false;
     for (let index = 0; index < 12; index++) {
       const response = await request(app).post('/api/auth/sign-in/email').set('Origin', origin)
-        .set('X-Forwarded-For', `192.0.2.${index}`).set('X-Cartiva-Client-Ip', `192.0.2.${index}`)
+        .set('X-Forwarded-For', `192.0.2.${index}`).set('X-Cartiva-Client-Ip', `192.0.2.${index}`).set('CF-Connecting-IP', `192.0.2.${index}`)
         .send({ email, password: 'incorrect-password' });
       if (response.status === 429) { limited = true; break; }
+    }
+    expect(limited).toBe(true);
+  }, 20_000);
+
+  it('limits each visitor separately when the proxy names them', async () => {
+    const proxied = createApp({ database, authSettings: { ...settings, clientIpHeader: 'cf-connecting-ip' } });
+    const signIn = (address: string, attempt: string) => request(proxied).post('/api/auth/sign-in/email').set('Origin', origin)
+      .set('CF-Connecting-IP', address).send({ email, password: attempt });
+    let limited = false;
+    for (let index = 0; index < 12 && !limited; index++) limited = (await signIn('192.0.2.1', 'incorrect-password')).status === 429;
+    expect(limited).toBe(true);
+    expect((await signIn('198.51.100.7', password)).status).toBe(200);
+    expect((await signIn('192.0.2.1', password)).status).toBe(429);
+  }, 20_000);
+
+  it('counts by connection when the named header is not an address', async () => {
+    const proxied = createApp({ database, authSettings: { ...settings, clientIpHeader: 'cf-connecting-ip' } });
+    let limited = false;
+    for (let index = 0; index < 12 && !limited; index++) {
+      limited = (await request(proxied).post('/api/auth/sign-in/email').set('Origin', origin)
+        .set('CF-Connecting-IP', `visitor-${index}`).send({ email, password: 'incorrect-password' })).status === 429;
     }
     expect(limited).toBe(true);
   }, 20_000);

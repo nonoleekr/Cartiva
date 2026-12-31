@@ -132,3 +132,10 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 - Fixed My Orders adding a second filter form each time the filters changed. The form and the results shared a React key. The fault predates the refresh.
 - Ran the full gate on Node 24: lint, type checks, builds, 23 HTTP/configuration tests, 49 PostgreSQL tests and the compiled-server smoke. Chromium then checked sign-up, cart, checkout, order placement and order filters against a real local API and database, and the main pages at 390 px.
 - Added a beginner guide and replaced the README storefront screenshot. Not deployed. Obsidian sync is pending.
+
+## 25 December 2026 — Per-visitor sign-in limits and security headers
+
+- Added `CLIENT_IP_HEADER` so a deployment behind a proxy counts sign-in attempts per visitor. Only `cf-connecting-ip` is accepted; a missing or invalid value falls back to the socket address.
+- Added browser security headers to every response. Turned off zod's generated code in the browser because the content security policy blocks it.
+- Lint, type checks, builds, 27 HTTP/configuration tests, 51 PostgreSQL tests and the compiled-server smoke passed on Node 22.24.0. Chromium opened the main pages and signed up under the new policy, for this branch and for the storefront refresh.
+- Not deployed. The hosted sign-in limit checks in the runbook and the Obsidian sync are pending.

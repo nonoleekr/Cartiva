@@ -17,6 +17,9 @@ services:
           type: web
           name: cartiva-demo
           envVarKey: RENDER_EXTERNAL_URL
+      # Render serves traffic through Cloudflare, which sets this header itself.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: DATABASE_URL
         sync: false
       - key: BETTER_AUTH_SECRET

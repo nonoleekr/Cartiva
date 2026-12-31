@@ -14,6 +14,7 @@ Approved free-tier topology: one Render Free Node web service and a dedicated Ne
 | APP_ORIGIN | Exact public HTTPS origin without a path |
 | DATABASE_URL | Provider-managed runtime connection string with TLS |
 | BETTER_AUTH_SECRET | Provider-generated secret of at least 32 characters |
+| CLIENT_IP_HEADER | cf-connecting-ip on Render; leave unset where no proxy sets it |
 | PORT | Provider-assigned |
 | HOST | Production default 0.0.0.0 |
 
@@ -30,7 +31,7 @@ Approved free-tier topology: one Render Free Node web service and a dedicated Ne
 
 - Readiness responds successfully. A product deep link reloads, its assets load, and an unknown API URL returns JSON 404.
 - Inspect browser session cookies over HTTPS. Verify logout invalidates the session and CSRF checks reject requests without the session-bound token.
-- Check that the proxy preserves the public origin. Confirm rate limiting is appropriate for users behind the proxy. The current limiter groups by socket peer and is process-local.
+- Check that the proxy preserves the public origin. The sign-in limiter counts by the address in CLIENT_IP_HEADER and is process-local. After each hosting change, confirm two things with a test account: attempts from one network do not limit another, and sending your own CF-Connecting-IP header does not reset the count.
 - With fictional customers and a dedicated test product, verify browse, cart, checkout, customer order history, admin shipping, and customer status after an app restart. Verify keyboard navigation and mobile layouts on the built deployment.
 - Record measured first idle request and warm readiness timing alongside the host tier. Review logs for accidental personal data. Keep recovery/verification email limitations visible and use fictional shipping data.
 

@@ -15,7 +15,7 @@ export function createAuth(database: Database, settings: AuthSettings) {
     advanced: {
       useSecureCookies: settings.secureCookies,
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: settings.secureCookies, path: '/' },
-      // Express overwrites this header from the socket; never trust a client-supplied XFF.
+      // Express overwrites this header with clientAddress(); never trust a client-supplied XFF.
       ipAddress: { ipAddressHeaders: ['x-cartiva-client-ip'] }
     },
     rateLimit: { enabled: true, storage: 'memory', window: 60, max: 100,

@@ -1,4 +1,8 @@
-export type AuthSettings = { secret: string; origin: string; secureCookies: boolean };
+// Only headers that a proxy overwrites belong here; X-Forwarded-For can be extended by the visitor.
+const clientIpHeaders = ['cf-connecting-ip'] as const;
+export type ClientIpHeader = typeof clientIpHeaders[number];
+
+export type AuthSettings = { secret: string; origin: string; secureCookies: boolean; clientIpHeader?: ClientIpHeader };
 
 export function readAuthSettings(values: NodeJS.ProcessEnv): AuthSettings {
   const secret = values.BETTER_AUTH_SECRET ?? '';
@@ -11,5 +15,7 @@ export function readAuthSettings(values: NodeJS.ProcessEnv): AuthSettings {
     || (values.NODE_ENV === 'production' && origin.protocol !== 'https:')) {
     throw new Error('APP_ORIGIN must be an origin without credentials/path, and use HTTPS in production.');
   }
-  return { secret, origin: origin.origin, secureCookies: origin.protocol === 'https:' };
+  const clientIpHeader = clientIpHeaders.find((name) => name === values.CLIENT_IP_HEADER);
+  if (values.CLIENT_IP_HEADER && !clientIpHeader) throw new Error(`CLIENT_IP_HEADER must be unset or one of: ${clientIpHeaders.join(', ')}.`);
+  return { secret, origin: origin.origin, secureCookies: origin.protocol === 'https:', ...(clientIpHeader ? { clientIpHeader } : {}) };
 }

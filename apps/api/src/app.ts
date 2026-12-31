@@ -5,9 +5,11 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Database } from './lib/database.js';
 import { ApiError } from './lib/errors.js';
+import { securityHeaders } from './lib/security-headers.js';
 import { catalogRoutes } from './modules/catalog/catalog.routes.js';
 import { toNodeHandler } from 'better-auth/node';
 import type { AuthSettings } from './modules/auth/auth.config.js';
+import { clientAddress } from './modules/auth/client-address.js';
 import { createAuth } from './modules/auth/auth.js';
 import { identityRoutes } from './modules/auth/auth.routes.js';
 import { checkoutRoutes } from './modules/checkout/checkout.routes.js';
@@ -24,6 +26,7 @@ export function createApp({ webDirectory, database, authSettings }: AppOptions =
 
   const app = express();
   app.disable('x-powered-by');
+  app.use(securityHeaders(authSettings?.secureCookies ?? false));
 
   app.use((request, response, next) => {
     response.locals.requestId = randomUUID();
@@ -45,7 +48,7 @@ export function createApp({ webDirectory, database, authSettings }: AppOptions =
         const length = Number(request.get('Content-Length'));
         if (!Number.isInteger(length) || length < 1 || length > 16384) throw new ApiError(413, 'BODY_LIMIT', 'A JSON body of at most 16KB is required.');
       }
-      request.headers['x-cartiva-client-ip'] = request.socket.remoteAddress ?? 'unknown';
+      request.headers['x-cartiva-client-ip'] = clientAddress(request, authSettings);
       next();
     }, toNodeHandler(auth));
     app.use('/api/v1', identityRoutes(auth, database, authSettings));

@@ -89,7 +89,7 @@ Completed: reference inspection, planning, M1 foundation, M2 catalog database/AP
 - APP_ORIGIN is exact, production HTTPS required; random local secret setup writes only gitignored .env and never prints it. Auth handler precedes body parsing.
 - Only four library auth routes are public. Local admin command updates an existing explicit account and revokes sessions; no seeded credentials/admin feature UI.
 - Application CSRF is HMAC-bound to session ID and checks exact Origin/JSON. Middleware is verified with a test fixture; later mutation routes must attach it after session authorization.
-- In-memory rate limits use an overwritten socket-peer header. Real proxy-IP policy and multi-instance enforcement are deferred to deployment, with current conservative grouping documented.
+- In-memory rate limits use an overwritten socket-peer header. Multi-instance enforcement is deferred. Update: a deployment can name the header its proxy sets (CLIENT_IP_HEADER, an allowlist of one) so visitors are counted separately; without it the socket address still applies.
 
 ## M4 implementation choices
 
