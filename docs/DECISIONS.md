@@ -101,4 +101,6 @@ Completed: reference inspection, planning, M1 foundation, M2 catalog database/AP
 
 ## M5 implementation choices
 
-Use ten-minute quotes and order-owned retry keys. Keep snapshot data on the order to preserve it after catalog edits. Scope shipping to Malaysia with a five-digit postcode for the demo. Expired quotes are pruned when that customer requests another quote.
+Use ten-minute quotes and order-owned retry keys. Keep snapshot data on the order to preserve it after catalog edits. Scope shipping to Malaysia with a five-digit postcode for the demo. A customer has one quote at a time: a new quote replaces the last, and placing the order removes it. A quote reads products without locking them, because the order locks and checks them again. New orders are limited to ten an hour per customer.
+
+Cart, checkout and order requests are also limited per customer: 120 a minute, and two at once. More wait without holding a database connection. The counts live in the process, like the sign-in limits, so they need shared storage before running several instances.

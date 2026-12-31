@@ -139,3 +139,9 @@ Recorded the accepted live baseline, project limitations and commercial resumpti
 - Added browser security headers to every response. Turned off zod's generated code in the browser because the content security policy blocks it.
 - Lint, type checks, builds, 27 HTTP/configuration tests, 51 PostgreSQL tests and the compiled-server smoke passed on Node 22.24.0. Chromium opened the main pages and signed up under the new policy, for this branch and for the storefront refresh.
 - Not deployed. The hosted sign-in limit checks in the runbook and the Obsidian sync are pending.
+
+## 26 December 2026 — Per-customer checkout limits
+
+- Limited cart, checkout and order requests per customer, kept one quote per customer, and stopped quotes from locking products. New orders are limited to ten an hour.
+- Lint, type checks, 29 HTTP/configuration tests and 53 PostgreSQL tests passed on Node 22.24.0.
+- Not deployed. The Obsidian sync is pending.

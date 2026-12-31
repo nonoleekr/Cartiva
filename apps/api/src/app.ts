@@ -5,6 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Database } from './lib/database.js';
 import { ApiError } from './lib/errors.js';
+import { createUserLimits } from './lib/user-limits.js';
 import { securityHeaders } from './lib/security-headers.js';
 import { catalogRoutes } from './modules/catalog/catalog.routes.js';
 import { toNodeHandler } from 'better-auth/node';
@@ -53,8 +54,9 @@ export function createApp({ webDirectory, database, authSettings }: AppOptions =
     }, toNodeHandler(auth));
     app.use('/api/v1', identityRoutes(auth, database, authSettings));
     app.use('/api/v1/admin', adminRoutes(auth, database, authSettings));
-    app.use('/api/v1/cart', cartRoutes(auth, database, authSettings));
-    app.use('/api/v1', checkoutRoutes(auth, database, authSettings));
+    const limitPerUser = createUserLimits();
+    app.use('/api/v1/cart', cartRoutes(auth, database, authSettings, limitPerUser));
+    app.use('/api/v1', checkoutRoutes(auth, database, authSettings, limitPerUser));
   }
 
   app.get('/api/v1/health/live', (_request, response) => {
